@@ -47,10 +47,12 @@ app.use((req, res) => {
   });
 });
 
-// Iniciar servidor
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
-  console.log(`📊 Ambiente: ${process.env.NODE_ENV}`);
-});
+// Iniciar servidor solo en modo standalone (no en Vercel)
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`📊 Ambiente: ${process.env.NODE_ENV}`);
+  });
+}
 
 module.exports = app;
