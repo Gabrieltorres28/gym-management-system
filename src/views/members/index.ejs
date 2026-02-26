@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Gym Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+            success: '#10b981',
+            danger: '#ef4444',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <%- include('../partials/header') %>
+
+  <main class="container mx-auto px-4 py-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-800 mb-2">Socios</h1>
+          <p class="text-gray-600">Gestión de miembros del gimnasio</p>
+        </div>
+        <a href="/members/new" class="w-full sm:w-auto bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 font-semibold text-center flex items-center justify-center">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Nuevo Socio
+        </a>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+        <form method="GET" action="/members" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Buscar</label>
+            <input 
+              type="text" 
+              name="search" 
+              value="<%= search %>"
+              placeholder="Nombre o DNI..." 
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            >
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Filtrar por estado</label>
+            <div class="grid grid-cols-3 gap-2">
+              <a href="/members?filter=ALL" class="px-4 py-3 rounded-lg text-center font-medium transition-colors <%= filter === 'ALL' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                Todos
+              </a>
+              <a href="/members?filter=ACTIVE" class="px-4 py-3 rounded-lg text-center font-medium transition-colors <%= filter === 'ACTIVE' ? 'bg-success text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                Activos
+              </a>
+              <a href="/members?filter=EXPIRED" class="px-4 py-3 rounded-lg text-center font-medium transition-colors <%= filter === 'EXPIRED' ? 'bg-danger text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' %>">
+                Vencidos
+              </a>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-gray-800 text-white px-6 py-3 rounded-lg hover:bg-gray-700 font-semibold">
+            Buscar
+          </button>
+        </form>
+      </div>
+
+      <% if (members.length === 0) { %>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+          <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+          </svg>
+          <h3 class="text-xl font-semibold text-gray-800 mb-2">No hay socios</h3>
+          <p class="text-gray-600 mb-6">Comienza agregando el primer socio al gimnasio</p>
+          <a href="/members/new" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 font-semibold">
+            + Agregar Socio
+          </a>
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <% members.forEach(member => { %>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+              <div class="flex justify-between items-start mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold <%= member.status === 'ACTIVE' ? 'bg-green-100 text-success' : 'bg-red-100 text-danger' %>">
+                  <%= member.status === 'ACTIVE' ? '✓ Activo' : '✗ Vencido' %>
+                </span>
+                <span class="text-xs text-gray-500">DNI: <%= member.dni %></span>
+              </div>
+
+              <h3 class="text-lg font-bold text-gray-800 mb-2"><%= member.fullName %></h3>
+              
+              <div class="space-y-2 text-sm text-gray-600 mb-4">
+                <div class="flex items-center">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                  </svg>
+                  <%= member.phone %>
+                </div>
+                <div class="flex items-center">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  Vence: <%= formatDate(member.endDate) %>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <a href="/members/<%= member.id %>" class="flex-1 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-600 text-center text-sm font-medium">
+                  Ver Detalle
+                </a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

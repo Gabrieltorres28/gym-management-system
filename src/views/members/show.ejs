@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Gym Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+            success: '#10b981',
+            danger: '#ef4444',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <%- include('../partials/header') %>
+
+  <main class="container mx-auto px-4 py-6">
+    <div class="max-w-4xl mx-auto">
+      <!-- Header -->
+      <div class="mb-6">
+        <a href="/members" class="text-primary hover:underline mb-2 inline-block">
+          ← Volver a Socios
+        </a>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2"><%= member.fullName %></h1>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold <%= member.status === 'ACTIVE' ? 'bg-green-100 text-success' : 'bg-red-100 text-danger' %>">
+              <%= member.status === 'ACTIVE' ? '✓ Activo' : '✗ Vencido' %>
+            </span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <a href="/payments/new?memberId=<%= member.id %>" class="bg-success text-white px-6 py-3 rounded-lg hover:bg-green-600 font-semibold text-center flex items-center justify-center">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              Registrar Pago
+            </a>
+            <a href="/members/<%= member.id %>/edit" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 font-semibold text-center">
+              Editar
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Info Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Información del Socio</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">DNI</p>
+            <p class="text-gray-800"><%= member.dni %></p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Teléfono</p>
+            <p class="text-gray-800"><%= member.phone %></p>
+          </div>
+          <% if (member.email) { %>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Email</p>
+            <p class="text-gray-800"><%= member.email %></p>
+          </div>
+          <% } %>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Tipo de Membresía</p>
+            <p class="text-gray-800"><%= member.membershipType %></p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Fecha de Inicio</p>
+            <p class="text-gray-800"><%= formatDate(member.startDate) %></p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Fecha de Vencimiento</p>
+            <p class="text-gray-800 font-semibold <%= member.status === 'ACTIVE' ? 'text-success' : 'text-danger' %>">
+              <%= formatDate(member.endDate) %>
+            </p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Miembro desde</p>
+            <p class="text-gray-800"><%= formatDate(member.createdAt) %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment History -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Historial de Pagos</h2>
+          <span class="text-sm text-gray-600"><%= member.payments.length %> pagos</span>
+        </div>
+
+        <% if (member.payments.length === 0) { %>
+          <div class="text-center py-8">
+            <svg class="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <p class="text-gray-600">No hay pagos registrados</p>
+          </div>
+        <% } else { %>
+          <div class="space-y-3">
+            <% member.payments.forEach(payment => { %>
+              <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-2xl font-bold text-gray-800"><%= formatCurrency(payment.amount) %></span>
+                      <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-medium">
+                        <%= payment.method === 'CASH' ? 'Efectivo' : payment.method === 'TRANSFER' ? 'Transferencia' : 'Tarjeta' %>
+                      </span>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                      </svg>
+                      <%= formatDate(payment.paymentDate) %>
+                    </div>
+                    <% if (payment.notes) { %>
+                      <p class="text-sm text-gray-500 mt-2">
+                        <strong>Nota:</strong> <%= payment.notes %>
+                      </p>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+        <h3 class="text-lg font-bold text-red-800 mb-3">Zona de Peligro</h3>
+        <p class="text-sm text-red-600 mb-4">Esta acción no se puede deshacer. Se eliminarán todos los datos del socio y su historial de pagos.</p>
+        <form method="POST" action="/members/<%= member.id %>?_method=DELETE" onsubmit="return confirmDelete('¿Estás seguro de eliminar a <%= member.fullName %>? Esta acción no se puede deshacer.')">
+          <button type="submit" class="bg-danger text-white px-6 py-2 rounded-lg hover:bg-red-600 font-semibold">
+            Eliminar Socio
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
